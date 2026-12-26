@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
-    <meta name="color-scheme" content="light dark">
-    <title>LinkSieve</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+  <meta name="color-scheme" content="light dark">
+  <title>LinkSieve</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23161816'/><path d='M3 4h10l-4 4v4l-2 1V8z' fill='%23d8f3dc'/></svg>">
   <link rel="stylesheet" href="style.css">
-  <!-- runs offline in the browser, nothing leaves the tab -->
+  <!-- all parsing runs offline inside the tab -->
   <script src="url-tools.js" defer></script>
   <script src="payload-tools.js" defer></script>
   <script src="app.js" defer></script>
@@ -20,99 +20,208 @@
       <span class="sub">offline url, jwt &amp; payload inspector</span>
     </div>
     <div class="top-right">
-        <span class="badge">local only</span>
-        <button type="button" id="themeBtn" class="mini-btn" aria-pressed="false">Dark</button>
+      <span class="badge">local only</span>
+      <button type="button" id="themeBtn" class="mini-btn" aria-pressed="false">Dark</button>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Tools">
-      <button type="button" class="tab active" id="tabUrl" data-tab="url" role="tab" aria-selected="true" aria-controls="panel-url">URL check</button>
-      <button type="button" class="tab" id="tabJwt" data-tab="jwt" role="tab" aria-selected="false" aria-controls="panel-jwt">JWT decode</button>
-      <button type="button" class="tab" id="tabPayload" data-tab="payload" role="tab" aria-selected="false" aria-controls="panel-payload">Payload &amp; entropy</button>
+    <button type="button" class="tab active" id="tabUrl" data-tab="url" role="tab" aria-selected="true" aria-controls="panel-url">URL check</button>
+    <button type="button" class="tab" id="tabJwt" data-tab="jwt" role="tab" aria-selected="false" aria-controls="panel-jwt">JWT decode</button>
+    <button type="button" class="tab" id="tabPayload" data-tab="payload" role="tab" aria-selected="false" aria-controls="panel-payload">Payload &amp; entropy</button>
   </nav>
 
   <main class="wrap">
-      <!-- tab 1: url inspector -->
-          <section id="panel-url" class="panel active" role="tabpanel" aria-labelledby="tabUrl">
-            <fieldset>
-              <legend>Input URL</legend>
-              <textarea id="urlInput" rows="3" spellcheck="false" autocomplete="off" placeholder="https://example.com/login?utm_source=mail&amp;redirect=https://other.site"></textarea>
+    <!-- url tab -->
+    <section id="panel-url" class="panel active" role="tabpanel" aria-labelledby="tabUrl">
+      <fieldset>
+          <legend>URL to check</legend>
+                  <textarea id="urlInput" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="URL to inspect" placeholder="https://example.com/login?utm_source=mail&amp;redirect=https://other.site"></textarea>
 
-              <div class="row-btns">
-                  <button type="button" id="urlAnalyzeBtn" class="primary">Analyze</button>
-                  <select id="urlSampleSel" class="inline-select" aria-label="Sample URL type">
-                      <option value="lookalike">Lookalike + trackers</option>
-                      <option value="punycode">Punycode (IDN)</option>
-                      <option value="redirect">Nested redirect + b64</option>
-                      <option value="ip">Raw IP + userinfo</option>
-                  </select>
-                  <button type="button" id="urlSampleBtn">Load sample</button>
-                  <button type="button" id="urlClearBtn">Clear</button>
-              </div>
+        <div class="row-btns">
+          <button type="button" id="urlAnalyzeBtn" class="primary">Analyze</button>
+          <select id="urlSampleSel" class="inline-select" aria-label="Sample URL type">
+            <option value="lookalike">Lookalike + trackers</option>
+            <option value="punycode">Punycode (IDN)</option>
+            <option value="redirect">Nested redirect + b64</option>
+            <option value="ip">Raw IP + userinfo</option>
+          </select>
+          <button type="button" id="urlSampleBtn">Load sample</button>
+          <button type="button" id="urlClearBtn">Clear</button>
+        </div>
 
-              <div class="checks-row">
-                  <label><input type="checkbox" id="stripTrackers" checked> Strip tracking params (utm_*, fbclid, gclid...)</label>
-                  <label><input type="checkbox" id="stripAllParams"> Strip all query params</label>
-                  <label><input type="checkbox" id="decodeNested" checked> Auto-decode Base64 / URL values</label>
-                  <label><input type="checkbox" id="defangCopy"> Defang on copy (hxxps / [.])</label>
-              </div>
-            </fieldset>
+        <div class="checks-row">
+          <label><input type="checkbox" id="stripTrackers" checked> Strip tracking params (utm_*, fbclid, gclid...)</label>
+          <label><input type="checkbox" id="stripAllParams"> Strip all query params</label>
+          <label><input type="checkbox" id="decodeNested" checked> Auto-decode Base64 / URL values</label>
+          <label><input type="checkbox" id="defangCopy"> Defang on copy (hxxps / [.])</label>
+        </div>
+      </fieldset>
 
-            <div id="urlStatus" class="status-bar" aria-live="polite">Paste a URL above to inspect it.</div>
+      <div id="urlStatus" class="status-bar" aria-live="polite">Paste a URL above and click Analyze.</div>
 
-            <div id="urlResults" class="results hidden">
-                <fieldset>
-                          <legend>Risk flags</legend>
-                          <div class="score-row">
-                            <span id="urlScore" class="score-pill">0 / 100</span>
-                            <span id="urlVerdict" class="score-label">no major flags</span>
-                          </div>
-                          <ul id="urlFlags" class="flag-list"></ul>
-                        </fieldset>
+      <div id="urlResults" class="results hidden">
+        <fieldset>
+          <legend>Risk flags</legend>
+          <div class="score-row">
+            <span id="urlScore" class="score-pill">0 / 100</span>
+            <span id="urlVerdict" class="score-label">no major flags</span>
+          </div>
+          <ul id="urlFlags" class="flag-list"></ul>
+        </fieldset>
 
-              <fieldset>
-                <legend>Clean URL</legend>
-                <div class="copy-row">
-                            <input type="text" id="cleanUrlOut" readonly spellcheck="false">
-                            <button type="button" id="copyCleanBtn">Copy</button>
-                            <button type="button" id="exportUrlJsonBtn">JSON</button>
-                          </div>
-                          <p id="removedNote" class="meta"></p>
-              </fieldset>
+        <fieldset>
+          <legend>Clean URL</legend>
+          <div class="copy-row">
+            <input type="text" id="cleanUrlOut" readonly spellcheck="false">
+            <button type="button" id="copyCleanBtn">Copy</button>
+            <button type="button" id="exportUrlJsonBtn"Export Json</button>
+          </div>
+          <p id="removedNote" class="meta"></p>
+        </fieldset>
 
-              <fieldset>
-                <legend>Parts</legend>
-                <dl id="urlParts" class="kv-grid"></dl>
-              </fieldset>
+        <fieldset>
+          <legend>URL parts</legend>
+          <dl id="urlParts" class="kv-grid"></dl>
+        </fieldset>
 
-              <fieldset>
-                <legend>Query params</legend>
-                <div class="table-wrap">
-                  <table id="paramsTable" class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Key</th>
-                        <th>Value</th>
-                        <th>Decoded / note</th>
-                        <th>Keep</th>
-                      </tr>
-                    </thead>
-                    <tbody id="paramsBody"></tbody>
-                  </table>
-                </div>
-                <p id="noParamsNote" class="meta hidden">No query parameters found.</p>
-                        </fieldset>
-                      </div>
+        <fieldset>
+          <legend>Query params</legend>
+          <div class="table-wrap">
+            <table id="paramsTable" class="data-table">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Value</th>
+                  <th>Decoded / note</th>
+                  <th>Keep</th>
+                </tr>
+              </thead>
+              <tbody id="paramsBody"></tbody>
+            </table>
+          </div>
+          <p id="noParamsNote" class="meta hidden">No query parameters found.</p>
+        </fieldset>
+      </div>
 
-                      <details id="urlHistory" class="history-box hidden">
-                        <summary>Recent checks (this tab only)</summary>
-                        <ul id="urlHistoryList" class="history-list"></ul>
-                        <button type="button" id="clearHistoryBtn" class="mini-btn">Clear history</button>
-                      </details>
-                    </section>
-              </fieldset>
+      <details id="urlHistory" class="history-box hidden">
+        <summary>Recent checks (clears on refresh)</summary>
+        <ul id="urlHistoryList" class="history-list"></ul>
+        <button type="button" id="clearHistoryBtn" class="mini-btn">Clear history</button>
+      </details>
+    </section>
+
+    <!-- jwt tab -->
+    <section id="panel-jwt" class="panel" role="tabpanel" aria-labelledby="tabJwt">
+      <fieldset>
+        <legend>JWT token</legend>
+        <textarea id="jwtInput" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JWT token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+
+        <div class="row-btns">
+          <button type="button" id="jwtDecodeBtn" class="primary">Decode</button>
+          <select id="jwtSampleSel" class="inline-select" aria-label="Sample JWT type">
+            <option value="demo">Demo HS256</option>
+            <option value="expired">Expired token</option>
+            <option value="algnone">alg: none attempt</option>
+          </select>
+          <button type="button" id="jwtSampleBtn">Load sample</button>
+          <button type="button" id="jwtClearBtn">Clear</button>
+        </div>
+      </fieldset>
+
+      <div id="jwtStatus" class="status-bar" aria-live="polite">Paste a three-part JWT to inspect header and claims.</div>
+
+      <div id="jwtResults" class="results hidden">
+        <fieldset>
+          <legend>Token checks</legend>
+          <ul id="jwtFlags" class="flag-list"></ul>
+        </fieldset>
+
+        <div class="split-grid">
+          <fieldset>
+            <legend>Header</legend>
+            <div class="field-head">
+              <span class="meta">decoded json</span>
+              <button type="button" id="copyJwtHeader" class="mini-btn">Copy</button>
             </div>
-          </section>
+            <pre id="jwtHeaderOut" class="code-box"></pre>
+          </fieldset>
+
+          <fieldset>
+            <legend>Payload</legend>
+            <div class="field-head">
+              <span class="meta">decoded claims</span>
+              <button type="button" id="copyJwtPayload" class="mini-btn">Copy</button>
+            </div>
+            <pre id="jwtPayloadOut" class="code-box"></pre>
+          </fieldset>
+        </div>
+
+        <fieldset>
+          <legend>Claim timestamps</legend>
+          <dl id="jwtTimes" class="kv-grid"></dl>
+        </fieldset>
+
+        <fieldset>
+          <legend>Signature</legend>
+          <pre id="jwtSigOut" class="code-box sig-box"></pre>
+          <details class="verify-box">
+            <summary>Check HS256 signature locally (optional)</summary>
+            <div class="copy-row">
+              <input type="password" id="hs256Secret" autocomplete="off" spellcheck="false" placeholder="Paste HMAC secret (never leaves this tab)">
+              <button type="button" id="hs256VerifyBtn">Verify</button>
+            </div>
+            <p id="hs256Status" class="meta" aria-live="polite"></p>
+          </details>
+          <p class="meta">Decoding only reads the Base64URL parts. Signature checks run locally via Web Crypto only if you enter an HS256 secret.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- payload & entropy tab -->
+    <section id="panel-payload" class="panel" role="tabpanel" aria-labelledby="tabPayload">
+      <fieldset>
+        <legend>Encoding peeler</legend>
+        <textarea id="peelInput" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Encoded text" placeholder="Paste URL-encoded, Base64, Base64URL, Hex, or HTML-entity text..."></textarea>
+
+        <div class="row-btns">
+          <button type="button" id="peelAutoBtn" class="primary">Auto peel</button>
+          <button type="button" id="peelOnceBtn">One step</button>
+          <button type="button" id="peelSampleBtn">Load sample</button>
+          <button type="button" id="peelClearBtn">Clear</button>
+        </div>
+
+        <div class="quick-encode-row">
+          <span class="row-label">Quick encode:</span>
+          <button type="button" id="encUrlBtn" class="mini-btn">URL</button>
+          <button type="button" id="encB64Btn" class="mini-btn">Base64</button>
+          <button type="button" id="encHexBtn" class="mini-btn">Hex</button>
+          <button type="button" id="encHtmlBtn" class="mini-btn">HTML</button>
+          <button type="button" id="encRot13Btn" class="mini-btn">ROT13</button>
+        </div>
+      </fieldset>
+
+      <div id="peelStatus" class="status-bar" aria-live="polite">Paste an encoded string to peel layers locally.</div>
+      <div id="peelSteps" class="steps-list"></div>
+
+      <fieldset class="entropy-box">
+        <legend>Token &amp; password entropy</legend>
+        <div class="copy-row">
+          <input type="text" id="entropyInput" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Token or password for entropy check" placeholder="Paste a token, API key, or sample password...">
+          <button type="button" id="toggleEntropyVis" aria-pressed="false">Hide</button>
+        </div>
+        <div class="meter-track">
+          <div id="entropyBar" class="meter-fill"></div>
+        </div>
+        <ul id="poolBadges" class="pool-row" aria-label="Character sets present"></ul>
+        <dl id="entropyOut" class="kv-grid"></dl>
+        <p class="meta">Rough estimate from character pool size only (doesn't check common words or patterns).</p>
+      </fieldset>
+    </section>
   </main>
+
+  <footer class="foot">
+      <p>Keys: 1-3 tabs · T theme · Esc clear · Ctrl+Enter run · offline via CSP</p>
+    </footer>
 </body>
 </html>
