@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+    <meta name="color-scheme" content="light dark">
+    <title>LinkSieve</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23161816'/><path d='M3 4h10l-4 4v4l-2 1V8z' fill='%23d8f3dc'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <!-- runs offline in the browser, nothing leaves the tab -->
+  <script src="url-tools.js" defer></script>
+  <script src="payload-tools.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>LinkSieve</h1>
+      <span class="sub">offline url, jwt &amp; payload inspector</span>
+    </div>
+    <div class="top-right">
+        <span class="badge">local only</span>
+        <button type="button" id="themeBtn" class="mini-btn" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Tools">
+      <button type="button" class="tab active" id="tabUrl" data-tab="url" role="tab" aria-selected="true" aria-controls="panel-url">URL check</button>
+      <button type="button" class="tab" id="tabJwt" data-tab="jwt" role="tab" aria-selected="false" aria-controls="panel-jwt">JWT decode</button>
+      <button type="button" class="tab" id="tabPayload" data-tab="payload" role="tab" aria-selected="false" aria-controls="panel-payload">Payload &amp; entropy</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- tool panels go here -->
+  </main>
+</body>
+</html>
