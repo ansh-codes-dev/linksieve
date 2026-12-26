@@ -32,7 +32,87 @@
   </nav>
 
   <main class="wrap">
-    <!-- tool panels go here -->
+      <!-- tab 1: url inspector -->
+          <section id="panel-url" class="panel active" role="tabpanel" aria-labelledby="tabUrl">
+            <fieldset>
+              <legend>Input URL</legend>
+              <textarea id="urlInput" rows="3" spellcheck="false" autocomplete="off" placeholder="https://example.com/login?utm_source=mail&amp;redirect=https://other.site"></textarea>
+
+              <div class="row-btns">
+                  <button type="button" id="urlAnalyzeBtn" class="primary">Analyze</button>
+                  <select id="urlSampleSel" class="inline-select" aria-label="Sample URL type">
+                      <option value="lookalike">Lookalike + trackers</option>
+                      <option value="punycode">Punycode (IDN)</option>
+                      <option value="redirect">Nested redirect + b64</option>
+                      <option value="ip">Raw IP + userinfo</option>
+                  </select>
+                  <button type="button" id="urlSampleBtn">Load sample</button>
+                  <button type="button" id="urlClearBtn">Clear</button>
+              </div>
+
+              <div class="checks-row">
+                  <label><input type="checkbox" id="stripTrackers" checked> Strip tracking params (utm_*, fbclid, gclid...)</label>
+                  <label><input type="checkbox" id="stripAllParams"> Strip all query params</label>
+                  <label><input type="checkbox" id="decodeNested" checked> Auto-decode Base64 / URL values</label>
+                  <label><input type="checkbox" id="defangCopy"> Defang on copy (hxxps / [.])</label>
+              </div>
+            </fieldset>
+
+            <div id="urlStatus" class="status-bar" aria-live="polite">Paste a URL above to inspect it.</div>
+
+            <div id="urlResults" class="results hidden">
+                <fieldset>
+                          <legend>Risk flags</legend>
+                          <div class="score-row">
+                            <span id="urlScore" class="score-pill">0 / 100</span>
+                            <span id="urlVerdict" class="score-label">no major flags</span>
+                          </div>
+                          <ul id="urlFlags" class="flag-list"></ul>
+                        </fieldset>
+
+              <fieldset>
+                <legend>Clean URL</legend>
+                <div class="copy-row">
+                            <input type="text" id="cleanUrlOut" readonly spellcheck="false">
+                            <button type="button" id="copyCleanBtn">Copy</button>
+                            <button type="button" id="exportUrlJsonBtn">JSON</button>
+                          </div>
+                          <p id="removedNote" class="meta"></p>
+              </fieldset>
+
+              <fieldset>
+                <legend>Parts</legend>
+                <dl id="urlParts" class="kv-grid"></dl>
+              </fieldset>
+
+              <fieldset>
+                <legend>Query params</legend>
+                <div class="table-wrap">
+                  <table id="paramsTable" class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Key</th>
+                        <th>Value</th>
+                        <th>Decoded / note</th>
+                        <th>Keep</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paramsBody"></tbody>
+                  </table>
+                </div>
+                <p id="noParamsNote" class="meta hidden">No query parameters found.</p>
+                        </fieldset>
+                      </div>
+
+                      <details id="urlHistory" class="history-box hidden">
+                        <summary>Recent checks (this tab only)</summary>
+                        <ul id="urlHistoryList" class="history-list"></ul>
+                        <button type="button" id="clearHistoryBtn" class="mini-btn">Clear history</button>
+                      </details>
+                    </section>
+              </fieldset>
+            </div>
+          </section>
   </main>
 </body>
 </html>
